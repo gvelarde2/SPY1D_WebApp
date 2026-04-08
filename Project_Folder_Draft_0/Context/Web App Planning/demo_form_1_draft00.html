@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRIC | SME Known Issue Dossier</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1, h2 { color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+        h3 { color: #3b82f6; margin-top: 25px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #475569; }
+        .help-text { font-size: 0.85em; color: #64748b; margin-bottom: 8px; display: block; }
+        input[type="text"], input[type="date"], select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
+        textarea { resize: vertical; min-height: 100px; }
+        .radio-group, .checkbox-group { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 5px; }
+        .radio-group label, .checkbox-group label { font-weight: normal; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        
+        /* Database Link Input Styling */
+        .db-link-group { display: flex; gap: 10px; }
+        .db-link-group input[type="text"] { flex-grow: 1; }
+        .btn-search { background-color: #3b82f6; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.2s; }
+        .btn-search:hover { background-color: #2563eb; }
+        
+        /* Scoring Grid */
+        .scoring-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 15px; align-items: start; background: #f8fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 10px; }
+        
+        /* Stop Rule Section */
+        .stop-rule { background-color: #fee2e2; border-left: 5px solid #ef4444; padding: 20px; margin-top: 40px; border-radius: 0 4px 4px 0; }
+        .stop-rule h3 { color: #b91c1c; margin-top: 0; }
+        .btn-submit { background-color: #ef4444; color: white; border: none; padding: 12px 24px; font-size: 1.1em; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 15px; }
+        .btn-submit:hover { background-color: #dc2626; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>IRIC SME Known Issue Dossier</h1>
+    <p class="help-text"><strong>Instruction to SME:</strong> Evaluate what is becoming unsustainable. Do not include vendor capabilities, replacement architectures, or project ideation in this form.</p>
+
+    <form action="/api/dossier/submit" method="POST">
+        
+        <h2>Part 1: Domain & Baseline Verification</h2>
+        <div class="form-group">
+            <label for="domain">Technical Domain</label>
+            <select id="domain" name="domain" required>
+                <option value="">-- Select Domain --</option>
+                <option value="antenna">Antenna Subsystem</option>
+                <option value="signal_processor">Signal Processor</option>
+                <option value="transmitter">Transmitter</option>
+                <option value="facilities">IRIC Test Facilities</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="sme_lead">SME Lead</label>
+            <input type="text" id="sme_lead" name="sme_lead" value="Current User" readonly style="background-color: #e2e8f0;">
+        </div>
+
+        <div class="form-group">
+            <label>Current Configuration / Baseline Reference</label>
+            <span class="help-text">Link to the active Technical Data Package (TDP) or Configuration ID.</span>
+            <div class="db-link-group">
+                <input type="text" id="baseline_ref" name="baseline_ref" placeholder="Search Configuration DB..." readonly>
+                <button type="button" class="btn-search">🔍 Search DB</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Lowest Replaceable Unit (LRU) / Component Affected</label>
+            <div class="db-link-group">
+                <input type="text" id="lru_component" name="lru_component" placeholder="Search Asset Inventory DB..." readonly>
+                <button type="button" class="btn-search">🔍 Search DB</button>
+            </div>
+        </div>
+
+        <h2>Part 2: The Failure Mode (The "What")</h2>
+        <div class="form-group">
+            <label for="failure_mode">Failure Mode Description</label>
+            <span class="help-text">Describe how the current system will fail or degrade if no intervention occurs.</span>
+            <textarea id="failure_mode" name="failure_mode" required></textarea>
+        </div>
+
+        <h2>Part 3: Evidence & Data Sources (The "Why We Know")</h2>
+        <p class="help-text">Link specific system input records directly to this dossier.</p>
+        
+        <div class="form-group">
+            <label>DMSMS / Obsolescence Report</label>
+            <div class="db-link-group">
+                <input type="text" name="dmsms_link" placeholder="Link DMSMS Alert...">
+                <button type="button" class="btn-search">🔗 Link Record</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>CASREP Trend / Availability Drop</label>
+            <div class="db-link-group">
+                <input type="text" name="casrep_link" placeholder="Link CASREP Data...">
+                <button type="button" class="btn-search">🔗 Link Record</button>
+            </div>
+        </div>
+
+        <h2>Part 4: Gap Dimension Assessment</h2>
+        
+        <div class="scoring-grid">
+            <div>
+                <label>Performance Adequacy</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="dim_perf" value="Satisfactory"> Satisfactory</label>
+                    <label><input type="radio" name="dim_perf" value="Degraded"> Degraded</label>
+                    <label><input type="radio" name="dim_perf" value="Unacceptable"> Unacceptable</label>
+                </div>
+            </div>
+            <div><textarea name="dim_perf_justification" placeholder="Justification..."></textarea></div>
+        </div>
+
+        <div class="scoring-grid">
+            <div>
+                <label>Supportability</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="dim_supp" value="Satisfactory"> Satisfactory</label>
+                    <label><input type="radio" name="dim_supp" value="Degraded"> Degraded</label>
+                    <label><input type="radio" name="dim_supp" value="Unacceptable"> Unacceptable</label>
+                </div>
+            </div>
+            <div><textarea name="dim_supp_justification" placeholder="Justification..."></textarea></div>
+        </div>
+
+        <h2>Part 5: Horizon Scoring & Constraint Timeline</h2>
+        
+        <div class="form-group">
+            <label>Near-Term (0–2 years)</label>
+            <div class="radio-group">
+                <label><input type="radio" name="score_near" value="Green"> 🟢 Green</label>
+                <label><input type="radio" name="score_near" value="Yellow"> 🟡 Yellow</label>
+                <label><input type="radio" name="score_near" value="Red"> 🔴 Red</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Projected Date of Unavoidable Impact</label>
+            <input type="date" name="impact_date" required style="width: 200px;">
+        </div>
+
+        <h2>Part 6: Projected Operational Risk</h2>
+        <div class="form-group">
+            <label for="risk_narrative">Risk Narrative (The "Impact")</label>
+            <span class="help-text">If this gap remains unmitigated, what specific mission outcome or fleet readiness metric is blocked?</span>
+            <textarea id="risk_narrative" name="risk_narrative" required></textarea>
+        </div>
+
+        <div class="stop-rule">
+            <h3>🛑 THE STOP RULE 🛑</h3>
+            <div class="form-group">
+                <label style="display: flex; gap: 10px; align-items: start; cursor: pointer;">
+                    <input type="checkbox" name="certification" required style="margin-top: 5px;">
+                    <span>I certify that this dossier accurately reflects the current state of the technical baseline based on objective evidence. I have intentionally omitted any project ideation, technology scouting, or specific replacement solutions from this document.</span>
+                </label>
+            </div>
+            <button type="submit" class="btn-submit">Sign & Submit Dossier to Database</button>
+        </div>
+
+    </form>
+</div>
+
+</body>
+</html>

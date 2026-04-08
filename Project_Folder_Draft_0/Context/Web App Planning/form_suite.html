@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRIC | Sustainment Form Suite</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --surface: #ffffff;
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --text-dark: #333333;
+            --text-light: #64748b;
+            --border: #cbd5e1;
+            --danger: #ef4444;
+            --danger-bg: #fee2e2;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-color); color: var(--text-dark); margin: 0; display: flex; height: 100vh; overflow: hidden; }
+        
+        /* Sidebar Navigation */
+        .sidebar { width: 320px; background: #0f172a; color: white; overflow-y: auto; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 20px; font-size: 1.2rem; font-weight: bold; border-bottom: 1px solid #334155; }
+        .nav-group { padding: 10px 20px; font-size: 0.8rem; text-transform: uppercase; color: #94a3b8; margin-top: 10px; font-weight: bold; }
+        .nav-btn { display: block; width: 100%; padding: 12px 20px; background: none; border: none; color: #cbd5e1; text-align: left; cursor: pointer; border-left: 4px solid transparent; font-size: 0.95rem; }
+        .nav-btn:hover, .nav-btn.active { background: #1e293b; color: white; border-left-color: var(--secondary); }
+        
+        /* Main Content Area */
+        .main { flex: 1; overflow-y: auto; padding: 30px; }
+        .form-section { display: none; background: var(--surface); padding: 40px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 900px; margin: 0 auto; }
+        .form-section.active { display: block; }
+        
+        /* Form Typography & Elements */
+        h1 { color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-top: 0; }
+        h2 { color: var(--secondary); margin-top: 30px; font-size: 1.2rem; }
+        .help-text { font-size: 0.85em; color: var(--text-light); margin-bottom: 8px; display: block; }
+        
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #475569; }
+        input[type="text"], input[type="date"], input[type="number"], select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 4px; box-sizing: border-box; font-family: inherit; }
+        textarea { min-height: 80px; resize: vertical; }
+        
+        /* Grid Layouts */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+        
+        /* Database Link Group */
+        .db-link-group { display: flex; gap: 10px; }
+        .db-link-group input { flex-grow: 1; background-color: #f8fafc; cursor: not-allowed; }
+        .btn-search { background: var(--secondary); color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; white-space: nowrap; }
+        .btn-search:hover { background: #2563eb; }
+        
+        /* Radio/Checkbox Alignments */
+        .radio-group { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 5px; }
+        .radio-group label, .checkbox-group label { font-weight: normal; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        
+        /* Stop Rule / Authorizations */
+        .stop-rule { background: var(--danger-bg); border-left: 5px solid var(--danger); padding: 20px; margin-top: 40px; border-radius: 0 4px 4px 0; }
+        .stop-rule h3 { color: #b91c1c; margin-top: 0; }
+        .auth-block { background: #f0fdf4; border-left: 5px solid var(--success); padding: 20px; margin-top: 20px; }
+        .auth-block h3 { color: #166534; margin-top: 0; }
+        
+        .btn-submit { background: var(--danger); color: white; border: none; padding: 12px 24px; font-size: 1.1em; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 15px; }
+        .btn-submit.green { background: var(--success); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">IRIC Web Application</div>
+        
+        <div class="nav-group">Phase 1: Fact-Finding</div>
+        <button class="nav-btn active" onclick="showForm('form1', this)">1. SME Known Issue Dossier</button>
+        <button class="nav-btn" onclick="showForm('form2', this)">2. Technology Gap Narrative</button>
+        <button class="nav-btn" onclick="showForm('form3', this)">3. Triage "Flash" Dossier</button>
+        
+        <div class="nav-group">Phase 2: Proposals</div>
+        <button class="nav-btn" onclick="showForm('form4', this)">4. Standard Project Proposal</button>
+        <button class="nav-btn" onclick="showForm('form5', this)">5. Triage Concurrence Memo</button>
+        
+        <div class="nav-group">Phase 3: Execution</div>
+        <button class="nav-btn" onclick="showForm('form6', this)">6. Resource Deconfliction</button>
+        <button class="nav-btn" onclick="showForm('form7', this)">7. Execution Stoplight Report</button>
+        <button class="nav-btn" onclick="showForm('form8', this)">8. "Get Right" Action Plan</button>
+        
+        <div class="nav-group">Phase 4: Closure</div>
+        <button class="nav-btn" onclick="showForm('form9', this)">9. GRB Close-Out Report</button>
+        <button class="nav-btn" onclick="showForm('form10', this)">10. Triage Sunset Plan</button>
+    </div>
+
+    <div class="main">
+
+        <div id="form1" class="form-section active">
+            <h1>1. SME Known Issue Dossier</h1>
+            <p class="help-text">Evaluates what is becoming unsustainable. Do not include project ideation here.</p>
+            <form onsubmit="event.preventDefault(); alert('Saved to Database');">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Technical Domain</label>
+                        <select><option>Antenna</option><option>Signal Processor</option><option>Transmitter</option><option>Facilities</option></select>
+                    </div>
+                    <div class="form-group"><label>SME Lead</label><input type="text" value="Auto-filled User" readonly></div>
+                </div>
+                <div class="form-group">
+                    <label>Current Baseline Reference / Component</label>
+                    <div class="db-link-group">
+                        <input type="text" placeholder="Select LRU / TDP from Configuration Database..." readonly>
+                        <button type="button" class="btn-search">🔍 Search DB</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Failure Mode Description</label>
+                    <textarea required placeholder="Describe how the system degrades..."></textarea>
+                </div>
+                <h2>Evidence & Data Sources</h2>
+                <div class="form-group">
+                    <label>Link CASREP / DMSMS Reports</label>
+                    <div class="db-link-group">
+                        <input type="text" placeholder="Select records from System Inputs table..." readonly>
+                        <button type="button" class="btn-search">🔗 Link Record</button>
+                    </div>
+                </div>
+                <h2>Horizon Scoring</h2>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Near-Term</label>
+                        <select><option>🟢 Green</option><option>🟡 Yellow</option><option>🔴 Red</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Mid-Term</label>
+                        <select><option>🟢 Green</option><option>🟡 Yellow</option><option>🔴 Red</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Long-Term</label>
+                        <select><option>🟢 Green</option><option>🟡 Yellow</option><option>🔴 Red</option></select>
+                    </div>
+                </div>
+                <div class="stop-rule">
+                    <h3>🛑 THE STOP RULE</h3>
+                    <label><input type="checkbox" required> I certify this reflects objective evidence and omits solutioneering.</label>
+                    <button type="submit" class="btn-submit">Sign & Submit Dossier</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="form2" class="form-section">
+            <h1>2. Technology Gap Narrative & Scoring Form</h1>
+            <p class="help-text">Executive summary of a validated Red/Yellow gap. Defines intervention type.</p>
+            <form onsubmit="event.preventDefault();">
+                <div class="grid-2">
+                    <div class="form-group"><label>Technical Domain</label><select><option>Antenna</option><option>Signal Processor</option><option>Transmitter</option></select></div>
+                    <div class="form-group"><label>Primary Gap Driver</label><input type="text" placeholder="e.g., Custom MMIC EOL"></div>
+                </div>
+                <div class="form-group">
+                    <label>Associated Known Issue Dossier(s)</label>
+                    <div class="db-link-group">
+                        <input type="text" placeholder="Select approved Dossiers from Database..." readonly>
+                        <button type="button" class="btn-search">🔗 Link Dossier(s)</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>What Fails & Why It Matters (Operational Impact)</label>
+                    <textarea required placeholder="Synthesize failure mode and threat to Availability..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Implied Intervention Strategy</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox"> Architecture Change</label>
+                        <label><input type="checkbox"> Hardware Refresh</label>
+                        <label><input type="checkbox"> Software Update</label>
+                        <label><input type="checkbox"> Process/Tooling Change</label>
+                    </div>
+                </div>
+                <div class="auth-block">
+                    <h3>Working Group Validation</h3>
+                    <button type="submit" class="btn-submit green">Submit to Project Funnel</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="form3" class="form-section">
+            <h1>3. Triage "Flash" Dossier</h1>
+            <p class="help-text">Expedited request bypassing biennial cycle. Do not begin prototyping until authorized.</p>
+            <form onsubmit="event.preventDefault();">
+                <div class="form-group">
+                    <label>Triage Engagement Trigger</label>
+                    <select required>
+                        <option>Critical Availability Failure (CASREP 3/4)</option>
+                        <option>Imminent Supply Chain Collapse (< 18mo lead)</option>
+                        <option>Infrastructure Gap-Fill</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Primary Evidence</label>
+                    <div class="db-link-group">
+                        <input type="text" placeholder="Link driving CASREP/DMSMS Alert..." readonly>
+                        <button type="button" class="btn-search">🔗 Link Data</button>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group"><label>Spares Remaining</label><input type="number" placeholder="Current Stock"></div>
+                    <div class="form-group"><label>Zero Day (Impact Date)</label><input type="date" required></div>
+                </div>
+                <div class="form-group">
+                    <label>The "Sunset" Rule (Transition Strategy)</label>
+                    <textarea required placeholder="How will this mitigation transition to long-term sustainment?"></textarea>
+                </div>
+                <div class="stop-rule">
+                    <h3>🛑 QUEUE JUMP AUTHORIZATION</h3>
+                    <label><input type="checkbox" required> Kratos Management approves preemptive priority.</label>
+                    <button type="submit" class="btn-submit">Authorize Triage Execution</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="form4" class="form-section">
+            <h1>4. Standard Project Proposal (Funding Pkg)</h1>
+            <form onsubmit="event.preventDefault();">
+                <div class="form-group"><label>Project Title</label><input type="text" required></div>
+                <div class="form-group">
+                    <label>Target Gap Reference</label>
+                    <div class="db-link-group">
+                        <input type="text" placeholder="Select Gap Narrative from matrix..." readonly>
+                        <button type="button" class="btn-search">🔗 Link Gap</button>
+                    </div>
+                </div>
+                <h2>Maturity & Dimensions</h2>
+                <div class="grid-2">
+                    <div class="form-group"><label>Current TRL</label><input type="number" min="1" max="9"></div>
+                    <div class="form-group"><label>Target TRL</label><input type="number" min="1" max="9"></div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group"><label>[P] Performance Metric Target</label><input type="text" placeholder="e.g., Gain > 45dB"></div>
+                    <div class="form-group"><label>[R] Reliability Metric Target</label><input type="text" placeholder="e.g., MTBF > 5000 hrs"></div>
+                </div>
+                <h2>Resource Requirements</h2>
+                <div class="grid-2">
+                    <div class="form-group"><label>Total Funding Request ($)</label><input type="number"></div>
+                    <div class="form-group"><label>Required IRIC Facilities</label><input type="text" placeholder="e.g., Thermal Chamber 2"></div>
+                </div>
+                <div class="auth-block">
+                    <h3>Program Office Review</h3>
+                    <button type="submit" class="btn-submit green">Approve & Release Increment</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="form5" class="form-section">
+            <h1>5. Triage Out-of-Cycle Concurrence Memo</h1>
+            <form onsubmit="event.preventDefault();">
+                <div class="form-group">
+                    <label>Attached Flash Dossier Reference</label>
+                    <div class="db-link-group">
+                        <input type="text" placeholder="Select approved Triage Dossier..." readonly>
+                        <button type="button" class="btn-search">🔗 Link Dossier</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Risk Timing Justification</label>
+                    <textarea placeholder="Why must this bypass the biennial cycle?"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Resource Preemption Notice (Queue Jump Impacts)</label>
+                    <textarea placeholder="List stalled projects and redirected SMEs..."></textarea>
+                </div>
+                <div class="auth-block">
+                    <h3>Program Office Authorization</h3>
+                    <button type="submit" class="btn-submit green">Concur & Authorize Queue Jump</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="form6" class="form-section">
+            <h1>6. Resource Deconfliction & Allocation Request</h1>
+            <form onsubmit="event.preventDefault();">
+                <div class="form-group">
+                    <label>Approved Project / Triage Memo</label>
+                    <div class="db-link-group">
+                        <input type="text" placeholder="Select Funded Project..." readonly>
+                        <button type="button" class="btn-search">🔗 Link Project</button>
+                    </div>
+                </div>
+                <h2>Human Capital Task Delegation</h2>
+                <p class="help-text">Verify requests do not push core SMEs over the 0.4 FTE limit.</p>
+                <div class="grid-2">
+                    <div class="form-group"><label>Antenna SME (Hrs/Wk)</label><input type="number" placeholder="Current Load: 12 hrs"></div>
+                    <div class="form-group"><label>Signal Processor SME (Hrs/Wk)</label><input type="number" placeholder="Current Load: 16 hrs (AT MAX)"></div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group"><label>Thermal Modeler (Hrs/Wk)</label><input type="number" placeholder="Delegated execution staff"></div>
+                    <div class="form-group"><label>CAD Drafter (Hrs/Wk)</label><input type="number" placeholder="Delegated execution staff"></div>
+                </div>
+                <h2>Facility Capital</h2>
+                <div class="form-group">
+                    <label>IRIC Asset Request</label>
+                    <div class="db-link-group">
+                        <input type="text" placeholder="Select from Facilities Database..." readonly>
+                        <button type="button" class="btn-search">📅 Check Calendar</button>
+                    </div>
+                </div>
+                <div class="auth-block">
+                    <label><input type="checkbox" required> Analyst verifies no conflicts exist in master schedule.</label>
+                    <button type="submit" class="btn-submit green">Authorize Allocations</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="form7" class="form-section">
+            <h1>7. Execution Stoplight Status Report</h1>
+            <form onsubmit="event.preventDefault();">
+                <div class="form-group">
+                    <label>Active Project</label>
+                    <div class="db-link-group">
+                        <input type="text" placeholder="Select from Executing Projects..." readonly>
+                        <button type="button" class="btn-search">🔗 Link Project</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Overall Project Health</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="health" value="Green"> 🟢 GREEN (On Track)</label>
+                        <label><input type="radio" name="health" value="Yellow"> 🟡 YELLOW (Manageable Risks)</label>
+                        <label><input type="radio" name="health" value="Red"> 🔴 RED (Critical Block)</label>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group"><label>Recent Milestone Achieved</label><input type="text"></div>
+                    <div class="form-group"><label>Next Target Date</label><input type="date"></div>
+                </div>
+                <div class="form-group">
+                    <label>Risk / Escapement Factor</label>
+                    <textarea placeholder="Describe blocks if marked Yellow/Red..."></textarea>
+                </div>
+                <div class="auth-block">
+                    <button type="button" class="btn-submit" style="background: var(--warning); color: #fff; margin-bottom: 10px;">Trigger "Get Right" Intervention</button>
+                    <button type="submit" class="btn-submit green">Log Report & Release Next Increment</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="form8" class="form-section">
+            <h1>8. "Get Right" Action Plan</h1>
+            <p class="help-text">Establishes formal recovery strategy and Kratos Culling Thresholds.</p>
+            <form onsubmit="event.preventDefault();">
+                <div class="form-group">
+                    <label>Associated Stoplight Report</label>
+                    <div class="db-link-group">
+                        <input type="text" placeholder="Link the failing Stoplight record..." readonly>
+                        <button type="button" class="btn-search">🔗 Link Report</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Root Cause Analysis</label>
+                    <textarea placeholder="Why did the project slip?"></textarea>
+                </div>
+                <h2>Corrective Actions</h2>
+                <div class="grid-2">
+                    <div class="form-group"><label>Action Item 1</label><input type="text" placeholder="Task description"></div>
+                    <div class="form-group"><label>Target Date</label><input type="date"></div>
+                </div>
+                <h2>The Culling Threshold</h2>
+                <div class="stop-rule">
+                    <h3>🛑 KRATOS ULTIMATUM</h3>
+                    <p class="help-text">If metrics are not met by this date, Kratos Management will cull the project.</p>
+                    <div class="grid-2">
+                        <div class="form-group"><label>Drop-Dead Date</label><input type="date" required></div>
+                        <div class="form-group"><label>Required Metric</label><input type="text" required></div>
+                    </div>
+                    <label><input type="checkbox" required> SME Lead commits to threshold.</label>
+                    <button type="submit" class="btn-submit">Approve Recovery Plan</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="form9" class="form-section">
+            <h1>9. Gap Retirement Board (GRB) Report</h1>
+            <form onsubmit="event.preventDefault();">
+                <div class="form-group">
+                    <label>Completed Project</label>
+                    <div class="db-link-group">
+                        <input type="text" placeholder="Select executed project..." readonly>
+                        <button type="button" class="btn-search">🔗 Link Project</button>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group"><label>Final TRL Achieved</label><input type="number"></div>
+                    <div class="form-group"><label>P,R,M,C Targets Met?</label><select><option>YES</option><option>NO</option><option>PARTIAL</option></select></div>
+                </div>
+                <div class="form-group">
+                    <label>Matrix Re-Scoring Output</label>
+                    <select required>
+                        <option>Full Retirement (Move Gap to GREEN)</option>
+                        <option>Partial Mitigation (Move Gap to YELLOW)</option>
+                        <option>Unsuccessful (Leave Gap RED & Trigger New Funnel)</option>
+                    </select>
+                </div>
+                <div class="auth-block">
+                    <label><input type="checkbox" required> CAD baselines updated and Dossier Archived.</label>
+                    <button type="submit" class="btn-submit green">Certify Closure & Release Resources</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="form10" class="form-section">
+            <h1>10. Triage-to-Steady-State Transition Plan</h1>
+            <form onsubmit="event.preventDefault();">
+                <div class="form-group">
+                    <label>Triage Project Reference</label>
+                    <div class="db-link-group">
+                        <input type="text" placeholder="Select completed Triage Sprint..." readonly>
+                        <button type="button" class="btn-search">🔗 Link Project</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Deployed Solution (Temporary Fix)</label>
+                    <textarea placeholder="What was installed?"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Long-Term Integration Path</label>
+                    <select>
+                        <option>Initiate Standard Project Proposal for next cycle</option>
+                        <option>Directly update Layer 3 Roadmap (Fix is permanent)</option>
+                        <option>Update Known Issue Dossier (Fix failed)</option>
+                    </select>
+                </div>
+                <div class="auth-block">
+                    <label><input type="checkbox" required> Analyst confirms transition paths logged in Roadmap.</label>
+                    <button type="submit" class="btn-submit green">Sunset Triage & Revoke Queue Jump Priority</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <script>
+        function showForm(formId, btnElement) {
+            // Hide all forms
+            document.querySelectorAll('.form-section').forEach(form => form.classList.remove('active'));
+            // Remove active state from all buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            // Show selected form and highlight button
+            document.getElementById(formId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+    </script>
+</body>
+</html>

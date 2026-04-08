@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRIC | Portfolio Manager Command Center</title>
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --surface-color: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --primary-blue: #0f172a;
+            --accent-blue: #2563eb;
+            --status-green: #16a34a;
+            --status-green-bg: #dcfce7;
+            --status-yellow: #eab308;
+            --status-yellow-bg: #fef08a;
+            --status-red: #dc2626;
+            --status-red-bg: #fee2e2;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 250px;
+            background-color: var(--primary-blue);
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-header {
+            padding: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-bottom: 1px solid #334155;
+            letter-spacing: 1px;
+        }
+        .nav-item {
+            padding: 15px 20px;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: background 0.2s;
+            border-left: 4px solid transparent;
+        }
+        .nav-item:hover, .nav-item.active {
+            background-color: #1e293b;
+            color: white;
+            border-left-color: var(--accent-blue);
+        }
+        .user-profile {
+            margin-top: auto;
+            padding: 20px;
+            background-color: #0b1120;
+            font-size: 0.9rem;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .header-top h1 { margin: 0; font-size: 2rem; }
+        
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .kpi-card {
+            background: var(--surface-color);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+        .kpi-title { color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; font-weight: bold; margin-bottom: 10px; }
+        .kpi-value { font-size: 2rem; font-weight: bold; margin: 0; }
+        .kpi-subtext { font-size: 0.85rem; margin-top: 5px; }
+        .text-red { color: var(--status-red); font-weight: bold; }
+        .text-green { color: var(--status-green); font-weight: bold; }
+
+        /* Dashboard Grid Layout */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        /* Section Panels */
+        .panel {
+            background: var(--surface-color);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .panel-header {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Alert Feed */
+        .alert-item {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid;
+            background: #f8fafc;
+        }
+        .alert-item.urgent { border-color: var(--status-red); }
+        .alert-item.warning { border-color: var(--status-yellow); }
+        .alert-title { font-weight: bold; margin-bottom: 5px; display: flex; justify-content: space-between; }
+        .alert-meta { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 10px; }
+        .btn-action {
+            background: var(--accent-blue); color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; font-weight: bold;
+        }
+        .btn-action.red { background: var(--status-red); }
+
+        /* Stoplight Table */
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; }
+        .badge { padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; }
+        .badge.green { background: var(--status-green-bg); color: var(--status-green); }
+        .badge.yellow { background: var(--status-yellow-bg); color: #a16207; }
+        .badge.red { background: var(--status-red-bg); color: var(--status-red); }
+
+        /* Resource Progress Bars */
+        .resource-row { margin-bottom: 15px; }
+        .resource-labels { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 5px; font-weight: bold; }
+        .progress-bg { background: #e2e8f0; height: 10px; border-radius: 5px; overflow: hidden; }
+        .progress-fill { height: 100%; }
+        .fill-normal { background: var(--accent-blue); }
+        .fill-warning { background: var(--status-yellow); }
+        .fill-danger { background: var(--status-red); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">IRIC System</div>
+        <a href="#" class="nav-item active">Command Center</a>
+        <a href="#" class="nav-item">Project Funnel</a>
+        <a href="#" class="nav-item">Master Roadmap (Layer 1-3)</a>
+        <a href="#" class="nav-item">Resource Matrix</a>
+        <a href="#" class="nav-item">Gap Archives</a>
+        
+        <div class="user-profile">
+            <strong>Dr. John Holaday</strong><br>
+            <span style="color: #94a3b8; font-size: 0.8rem;">Sustainment Portfolio Manager</span><br>
+            <span style="color: #94a3b8; font-size: 0.8rem;">Kratos Management Level</span>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header-top">
+            <h1>Portfolio Command Center</h1>
+            <button class="btn-action">Download Portfolio Report (PDF)</button>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-title">Active R&D Projects</div>
+                <div class="kpi-value">14</div>
+                <div class="kpi-subtext">2 entering Review phase</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Biennial Budget Burn</div>
+                <div class="kpi-value">42%</div>
+                <div class="kpi-subtext"><span class="text-green">On Track</span> for Q3</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Pending Triage Approvals</div>
+                <div class="kpi-value" style="color: var(--status-red);">2</div>
+                <div class="kpi-subtext">Requires Out-of-Cycle Action</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Projects in "Red"</div>
+                <div class="kpi-value" style="color: var(--status-red);">1</div>
+                <div class="kpi-subtext">Culling threshold approaching</div>
+            </div>
+        </div>
+
+        <div class="dashboard-layout">
+            
+            <div>
+                <div class="panel">
+                    <div class="panel-header">Action Center: Executive Approvals</div>
+                    
+                    <div class="alert-item urgent">
+                        <div class="alert-title">
+                            <span>🚨 Expedited Triage Request: CFA Cooling Manifold</span>
+                            <span class="badge red">Queue Jump Request</span>
+                        </div>
+                        <div class="alert-meta">Trigger: Imminent Supply Chain Collapse (DMSMS Alert #8821) | Domain: Transmitter</div>
+                        <p style="font-size: 0.9rem; margin-top: 0;">SME requests preemptive priority for CAD modeling and lab bench #3 to prototype a 3D-printed bracket replacement. This will delay the Long-Horizon Array study by 14 days.</p>
+                        <button class="btn-action red">Review Out-of-Cycle Memo</button>
+                    </div>
+
+                    <div class="alert-item warning">
+                        <div class="alert-title">
+                            <span>⚠️ "Get Right" Plan Submitted: Open-Arch Signal Processor</span>
+                            <span class="badge yellow">Intervention Review</span>
+                        </div>
+                        <div class="alert-meta">Trigger: Schedule Slip & Thermal Failure | SME Lead: A. Chen</div>
+                        <p style="font-size: 0.9rem; margin-top: 0;">Project failed HIL thermal testing. Recovery plan requests $45k out of reserve funding and an offset of 0.1 FTE. Drop-dead date proposed: Nov 15th.</p>
+                        <button class="btn-action">Review Action Plan & Culling Threshold</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">Execution Stoplight Status
+                        <button class="btn-action" style="background: white; color: var(--text-primary); border: 1px solid var(--border-color);">Filter: Active Only</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Project Identifier</th>
+                                <th>Domain</th>
+                                <th>Current TRL</th>
+                                <th>Health</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>PRJ-112: Phase Shifter Refresh</strong></td>
+                                <td>Antenna</td>
+                                <td>TRL 6</td>
+                                <td><span class="badge green">🟢 GREEN</span></td>
+                                <td><a href="#" style="color: var(--accent-blue); text-decoration: none; font-size: 0.85rem; font-weight: bold;">View Stoplight</a></td>
+                            </tr>
+                            <tr>
+                                <td><strong>PRJ-098: Digital-to-Analog Swap</strong></td>
+                                <td>Signal Proc.</td>
+                                <td>TRL 5</td>
+                                <td><span class="badge yellow">🟡 YELLOW</span></td>
+                                <td><a href="#" style="color: var(--accent-blue); text-decoration: none; font-size: 0.85rem; font-weight: bold;">View Stoplight</a></td>
+                            </tr>
+                            <tr>
+                                <td><strong>PRJ-104: Auto-Calibrator V2</strong></td>
+                                <td>Facilities</td>
+                                <td>TRL 7</td>
+                                <td><span class="badge green">🟢 GREEN</span></td>
+                                <td><a href="#" style="color: var(--accent-blue); text-decoration: none; font-size: 0.85rem; font-weight: bold;">View Stoplight</a></td>
+                            </tr>
+                             <tr>
+                                <td><strong>PRJ-088: Open-Arch Signal Processor</strong></td>
+                                <td>Signal Proc.</td>
+                                <td>TRL 5</td>
+                                <td><span class="badge red">🔴 RED</span></td>
+                                <td><a href="#" style="color: var(--status-red); text-decoration: none; font-size: 0.85rem; font-weight: bold;">Review Get-Right</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div>
+                <div class="panel">
+                    <div class="panel-header">Human Capital Utilization (FTE Limits)</div>
+                    <p class="alert-meta" style="margin-top: -10px;">Tracking against the 0.4 FTE maximum limit for technical oversight.</p>
+                    
+                    <div class="resource-row">
+                        <div class="resource-labels">
+                            <span>Antenna SME</span>
+                            <span>0.30 FTE (75%)</span>
+                        </div>
+                        <div class="progress-bg"><div class="progress-fill fill-normal" style="width: 75%;"></div></div>
+                    </div>
+                    
+                    <div class="resource-row">
+                        <div class="resource-labels">
+                            <span style="color: var(--status-red);">Signal Processor SME</span>
+                            <span style="color: var(--status-red);">0.45 FTE (112%)</span>
+                        </div>
+                        <div class="progress-bg"><div class="progress-fill fill-danger" style="width: 100%;"></div></div>
+                        <span style="font-size: 0.75rem; color: var(--status-red);">⚠️ Over-allocated due to PRJ-088 Get-Right efforts.</span>
+                    </div>
+
+                    <div class="resource-row">
+                        <div class="resource-labels">
+                            <span>Transmitter SME</span>
+                            <span>0.20 FTE (50%)</span>
+                        </div>
+                        <div class="progress-bg"><div class="progress-fill fill-normal" style="width: 50%;"></div></div>
+                    </div>
+
+                    <div class="resource-row">
+                        <div class="resource-labels">
+                            <span>Test Facilities SME</span>
+                            <span>0.38 FTE (95%)</span>
+                        </div>
+                        <div class="progress-bg"><div class="progress-fill fill-warning" style="width: 95%;"></div></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">Upcoming GRB Gates</div>
+                    <div class="alert-item" style="border-left-color: var(--status-green);">
+                        <strong>Gap Retirement Board: PRJ-075</strong><br>
+                        <span class="alert-meta">Scheduled: Oct 12th | Presenter: Antenna SME</span><br>
+                        <a href="#" style="color: var(--accent-blue); text-decoration: none; font-size: 0.85rem; font-weight: bold;">Review GRB Close-Out Draft</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
